@@ -1,0 +1,7 @@
+{
+  "name": "VexClaim",
+  "description": "VexClaim is an AI-powered loss assessment workspace built for survey & loss assessment firms and independent surveyors.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

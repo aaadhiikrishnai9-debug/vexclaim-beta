@@ -1,0 +1,98 @@
+{
+  "entities": {
+    "Organization": {
+      "title": "Organization",
+      "description": "Adjuster firm or practice organization",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string", "maxLength": 200 },
+        "ownerId": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "name", "ownerId"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Adjuster and surveyor profile and settings",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "id": { "type": "string" },
+        "displayName": { "type": "string", "maxLength": 150 },
+        "name": { "type": "string", "maxLength": 150 },
+        "email": { "type": "string", "format": "email", "maxLength": 150 },
+        "organizationId": { "type": "string" },
+        "role": { "type": "string", "enum": ["owner", "adjuster", "surveyor", "admin", "reviewer"] },
+        "licenseNumber": { "type": "string", "maxLength": 100 },
+        "licenseCategory": { "type": "string", "maxLength": 150 },
+        "firmName": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 50 },
+        "address": { "type": "string", "maxLength": 300 },
+        "sealText": { "type": "string", "maxLength": 200 },
+        "currency": { "type": "string", "maxLength": 10 },
+        "taxNameDefault": { "type": "string", "maxLength": 20 },
+        "taxRateDefault": { "type": "number" },
+        "taxEnabledDefault": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["uid", "displayName", "email", "organizationId", "role"]
+    },
+    "Claim": {
+      "title": "Claim",
+      "description": "Motor insurance loss assessment claim record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "claimNumber": { "type": "string", "maxLength": 100 },
+        "policyNumber": { "type": "string", "maxLength": 100 },
+        "insurer": { "type": "string", "maxLength": 150 },
+        "insuredName": { "type": "string", "maxLength": 200 },
+        "insuredPhone": { "type": "string", "maxLength": 50 },
+        "insuredEmail": { "type": "string", "maxLength": 150 },
+        "dateOfLoss": { "type": "string" },
+        "timeOfLoss": { "type": "string" },
+        "locationOfLoss": { "type": "string", "maxLength": 250 },
+        "causeOfLoss": { "type": "string", "maxLength": 250 },
+        "incidentDescription": { "type": "string", "maxLength": 5000 },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "in_assessment", "ai_review", "under_review", "approved", "completed"]
+        },
+        "currency": { "type": "string", "maxLength": 10 },
+        "userId": { "type": "string" },
+        "organizationId": { "type": "string" },
+        "vehicle": { "type": "object" },
+        "loss": { "type": "object" },
+        "assessmentItems": { "type": "array" },
+        "adjustments": { "type": "object" },
+        "summary": { "type": "object" },
+        "aiInsights": { "type": "array" },
+        "aiAssessmentReasoning": { "type": "string" },
+        "aiSuggestedObservations": { "type": "string" },
+        "aiCompletenessScore": { "type": "number" },
+        "surveyorDeclarationSigned": { "boolean": true },
+        "surveyorNotesFinal": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "claimNumber", "status", "userId", "organizationId"]
+    }
+  },
+  "firestore": {
+    "/organizations/{orgId}": {
+      "schema": "Organization",
+      "description": "Stores organization metadata"
+    },
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Stores user and surveyor profile information"
+    },
+    "/claims/{claimId}": {
+      "schema": "Claim",
+      "description": "Stores motor loss assessment claim files"
+    }
+  }
+}

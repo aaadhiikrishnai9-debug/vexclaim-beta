@@ -1,0 +1,18 @@
+{
+  "claims": [],
+  "surveyorProfile": {
+    "id": "",
+    "name": "",
+    "licenseNumber": "",
+    "licenseCategory": "Senior Chartered Loss Adjuster (Motor & Property)",
+    "firmName": "",
+    "email": "",
+    "phone": "",
+    "address": "",
+    "sealText": "",
+    "currency": "AED",
+    "taxRateDefault": 5,
+    "taxEnabledDefault": true,
+    "taxNameDefault": "VAT"
+  }
+}
