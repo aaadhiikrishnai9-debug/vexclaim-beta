@@ -5,13 +5,11 @@ import {
   Calculator, 
   Sparkles, 
   CheckCircle, 
-  FileCheck2, 
   ArrowLeft, 
+  ArrowRight,
   Save, 
   Printer, 
-  Clock, 
   ShieldCheck,
-  AlertCircle
 } from 'lucide-react';
 import { 
   AssessmentItem, 
@@ -26,6 +24,7 @@ import { AssessmentTable } from './AssessmentTable';
 import { AiInsightsPanel } from '../ai/AiInsightsPanel';
 import { ReviewTab } from './ReviewTab';
 import { ProfessionalReportView } from '../report/ProfessionalReportView';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 interface ClaimWorkspaceProps {
   claim: Claim;
@@ -42,6 +41,7 @@ export const ClaimWorkspace: React.FC<ClaimWorkspaceProps> = ({
   onBackToList,
   surveyor,
 }) => {
+  const { t, isRTL, language } = useLanguage();
   const [activeWorkspaceTab, setActiveWorkspaceTab] = useState<string>('assessment');
   const [isAiLoading, setIsAiLoading] = useState<boolean>(false);
   const [isDraftingObservations, setIsDraftingObservations] = useState<boolean>(false);
@@ -91,6 +91,7 @@ export const ClaimWorkspace: React.FC<ClaimWorkspaceProps> = ({
       const res = await fetch(`/api/claims/${claim.id}/ai-review`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ language }),
       });
       const data = await res.json();
       if (data.claim) {
@@ -115,6 +116,7 @@ export const ClaimWorkspace: React.FC<ClaimWorkspaceProps> = ({
           vehicle: claim.vehicle,
           causeOfLoss: claim.causeOfLoss,
           damagedParts: claim.loss.damagedPartsIdentified || [],
+          language,
         }),
       });
       const data = await res.json();
@@ -145,6 +147,7 @@ export const ClaimWorkspace: React.FC<ClaimWorkspaceProps> = ({
           claimData: claim,
           summary: claim.summary,
           adjustments: claim.adjustments,
+          language,
         }),
       });
       const data = await res.json();
@@ -205,40 +208,42 @@ export const ClaimWorkspace: React.FC<ClaimWorkspaceProps> = ({
   }
 
   const tabs = [
-    { id: 'claim_info', label: '1. Claim Details', icon: FileText },
-    { id: 'vehicle_loss', label: '2. Vehicle & Loss Details', icon: Car },
-    { id: 'assessment', label: '3. Loss Assessment Schedule', icon: Calculator, badge: claim.assessmentItems.length },
+    { id: 'claim_info', label: t.workspace.stepClaimDetails, icon: FileText },
+    { id: 'vehicle_loss', label: t.workspace.stepVehicleLoss, icon: Car },
+    { id: 'assessment', label: t.workspace.stepLossSchedule, icon: Calculator, badge: claim.assessmentItems.length },
     { 
       id: 'ai_copilot', 
-      label: '4. AI Copilot Review', 
+      label: t.workspace.stepAiCopilot, 
       icon: Sparkles, 
       highlight: true,
       badge: (claim.aiInsights || []).filter(i => i.status === 'pending').length 
     },
-    { id: 'review', label: '5. Adjuster Audit & Sign-off', icon: ShieldCheck },
+    { id: 'review', label: t.workspace.stepAdjusterAudit, icon: ShieldCheck },
   ];
+
+  const BackIcon = isRTL ? ArrowRight : ArrowLeft;
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6 animate-fade-in">
       {/* Workspace Top Toolbar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center space-x-3 rtl:space-x-reverse">
           <button
             onClick={onBackToList}
             className="p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition cursor-pointer"
-            title="Back to claims directory"
+            title={t.workspace.backToDirectory}
           >
-            <ArrowLeft className="w-5 h-5" />
+            <BackIcon className="w-5 h-5" />
           </button>
 
           <div>
-            <div className="flex items-center space-x-2">
-              <h2 className="text-lg font-extrabold text-slate-900 tracking-tight font-mono">
+            <div className="flex items-center space-x-2 rtl:space-x-reverse">
+              <h2 className="text-lg font-extrabold text-slate-900 tracking-tight font-mono" dir="ltr">
                 {claim.claimNumber}
               </h2>
               <span className="text-slate-300">&bull;</span>
-              <span className="text-sm font-medium text-slate-700">
-                {claim.vehicle.registrationNumber || 'New Registration'}
+              <span className="text-sm font-medium text-slate-700" dir="ltr">
+                {claim.vehicle.registrationNumber || t.workspace.newRegistration}
               </span>
               <span className="text-slate-300">&bull;</span>
               <span className="text-xs text-slate-500 font-medium">
@@ -246,18 +251,18 @@ export const ClaimWorkspace: React.FC<ClaimWorkspaceProps> = ({
               </span>
             </div>
             <p className="text-xs text-slate-500">
-              Policy: <span className="font-mono">{claim.policyNumber}</span> &bull; Insurer: <span className="font-semibold text-slate-700">{claim.insurer}</span>
+              {t.dashboard.policyNumber}: <span className="font-mono" dir="ltr">{claim.policyNumber}</span> &bull; {t.claimsList.insurer}: <span className="font-semibold text-slate-700">{claim.insurer}</span>
             </p>
           </div>
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center space-x-2 rtl:space-x-reverse">
           <button
             id="btn-workspace-save"
             onClick={handleSave}
             disabled={saveStatus === 'saving'}
-            className={`flex items-center space-x-1.5 px-4 py-2 rounded-lg text-xs font-semibold shadow-xs transition cursor-pointer ${
+            className={`flex items-center space-x-1.5 rtl:space-x-reverse px-4 py-2 rounded-lg text-xs font-semibold shadow-xs transition cursor-pointer ${
               saveStatus === 'saved'
                 ? 'bg-emerald-600 text-white'
                 : 'bg-slate-900 hover:bg-slate-800 text-white'
@@ -266,12 +271,12 @@ export const ClaimWorkspace: React.FC<ClaimWorkspaceProps> = ({
             {saveStatus === 'saved' ? (
               <>
                 <CheckCircle className="w-3.5 h-3.5" />
-                <span>Changes Saved</span>
+                <span>{t.workspace.changesSaved}</span>
               </>
             ) : (
               <>
                 <Save className="w-3.5 h-3.5" />
-                <span>{saveStatus === 'saving' ? 'Saving...' : 'Save Draft'}</span>
+                <span>{saveStatus === 'saving' ? t.workspace.saving : t.workspace.saveDraft}</span>
               </>
             )}
           </button>
@@ -279,16 +284,16 @@ export const ClaimWorkspace: React.FC<ClaimWorkspaceProps> = ({
           <button
             id="btn-workspace-view-report"
             onClick={() => setActiveWorkspaceTab('report')}
-            className="flex items-center space-x-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white shadow-xs transition cursor-pointer"
+            className="flex items-center space-x-1.5 rtl:space-x-reverse px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white shadow-xs transition cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />
-            <span>Generate Report</span>
+            <span>{t.workspace.generateReport}</span>
           </button>
         </div>
       </div>
 
       {/* Workspace Step Navigation Tabs */}
-      <div className="flex items-center space-x-1 overflow-x-auto border-b border-slate-200 pb-1">
+      <div className="flex items-center space-x-1 rtl:space-x-reverse overflow-x-auto border-b border-slate-200 pb-1">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeWorkspaceTab === tab.id;
@@ -296,7 +301,7 @@ export const ClaimWorkspace: React.FC<ClaimWorkspaceProps> = ({
             <button
               key={tab.id}
               onClick={() => setActiveWorkspaceTab(tab.id)}
-              className={`flex items-center space-x-2 px-4 py-2.5 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+              className={`flex items-center space-x-2 rtl:space-x-reverse px-4 py-2.5 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer ${
                 isActive
                   ? tab.highlight
                     ? 'bg-purple-900 text-white shadow-xs'
@@ -313,6 +318,7 @@ export const ClaimWorkspace: React.FC<ClaimWorkspaceProps> = ({
                   className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full font-bold ${
                     isActive ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-800'
                   }`}
+                  dir="ltr"
                 >
                   {tab.badge}
                 </span>
@@ -394,3 +400,4 @@ export const ClaimWorkspace: React.FC<ClaimWorkspaceProps> = ({
     </div>
   );
 };
+

@@ -10,12 +10,14 @@ import {
   updateProfile,
 } from '../../firebase/firebase';
 import { ensureUserAndOrganization } from '../../firebase/claimsService';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 interface AuthModalProps {
   onLogin: (surveyor: SurveyorProfile) => void;
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({ onLogin }) => {
+  const { t, language, isRTL } = useLanguage();
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -38,9 +40,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onLogin }) => {
     } catch (err: any) {
       console.error('Google Sign-In failed:', err);
       if (err.code === 'auth/popup-closed-by-user') {
-        setErrorMsg('Sign-in popup was closed before completing.');
+        setErrorMsg(language === 'ar' ? 'تم إغلاق نافذة تسجيل الدخول قبل الاكتمال.' : 'Sign-in popup was closed before completing.');
       } else {
-        setErrorMsg(err.message || 'Google Sign-In failed. Please try again.');
+        setErrorMsg(err.message || (language === 'ar' ? 'فشل تسجيل الدخول عبر Google. يُرجى المحاولة مرة أخرى.' : 'Google Sign-In failed. Please try again.'));
       }
     } finally {
       setIsLoading(false);
@@ -50,7 +52,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onLogin }) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) {
-      setErrorMsg('Please provide both email and password');
+      setErrorMsg(language === 'ar' ? 'يُرجى إدخال البريد الإلكتروني وكلمة المرور' : 'Please provide both email and password');
       return;
     }
     setIsLoading(true);
@@ -86,15 +88,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onLogin }) => {
       onLogin(profile);
     } catch (err: any) {
       console.error('Authentication error:', err);
-      let message = err.message || 'Authentication failed. Please check your credentials.';
+      let message = err.message || (language === 'ar' ? 'فشل التحقق من البيانات. يُرجى التحقق من صحة بيانات الدخول.' : 'Authentication failed. Please check your credentials.');
       if (err.code === 'auth/email-already-in-use') {
-        message = 'This email address is already registered. Please sign in instead.';
+        message = language === 'ar' ? 'هذا البريد الإلكتروني مسجل بالفعل. يُرجى تسجيل الدخول بدلاً من ذلك.' : 'This email address is already registered. Please sign in instead.';
       } else if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
-        message = 'Invalid email address or password. Please verify your credentials.';
+        message = language === 'ar' ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.' : 'Invalid email address or password. Please verify your credentials.';
       } else if (err.code === 'auth/weak-password') {
-        message = 'Password is too weak. Please use at least 6 characters.';
+        message = language === 'ar' ? 'كلمة المرور ضعيفة. يُرجى استخدام ٦ خانات على الأقل.' : 'Password is too weak. Please use at least 6 characters.';
       } else if (err.code === 'auth/invalid-email') {
-        message = 'Please enter a valid email address.';
+        message = language === 'ar' ? 'يُرجى إدخال بريد إلكتروني صحيح.' : 'Please enter a valid email address.';
       }
       setErrorMsg(message);
     } finally {
@@ -112,14 +114,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onLogin }) => {
           </div>
           <h2 className="text-xl font-extrabold tracking-tight mt-3 text-white">VEXCLAIM</h2>
           <p className="text-xs font-semibold text-blue-400 mt-0.5">
-            Intelligence for Every Assessment
+            {language === 'ar' ? 'الذكاء الهندسي لكل تقدير خسارة' : 'Intelligence for Every Assessment'}
           </p>
           <p className="text-[11px] text-slate-400 mt-1 max-w-xs mx-auto leading-relaxed">
-            AI-powered loss assessment workspace built for survey & loss assessment firms and independent surveyors.
+            {language === 'ar'
+              ? 'مساحة العمل السحابية المتقدمة لخبراء معاينة وتسوية أضرار المركبات في دولة الإمارات والخليج.'
+              : 'AI-powered loss assessment workspace built for survey & loss assessment firms and independent surveyors.'}
           </p>
-          <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-800/80 text-[10px] text-emerald-400 font-medium mt-3">
+          <div className="inline-flex items-center space-x-1.5 rtl:space-x-reverse px-2.5 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-800/80 text-[10px] text-emerald-400 font-medium mt-3">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Secure Cloud Workspace • AI Assists, Professionals Decide</span>
+            <span>{t.auth.gccAssessorNotice}</span>
           </div>
         </div>
 
@@ -129,7 +133,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onLogin }) => {
             type="button"
             onClick={handleGoogleSignIn}
             disabled={isLoading}
-            className="w-full flex items-center justify-center space-x-3 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold py-2.5 px-4 rounded-xl shadow-xs transition duration-150 cursor-pointer disabled:opacity-60 text-xs"
+            className="w-full flex items-center justify-center space-x-3 rtl:space-x-reverse bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold py-2.5 px-4 rounded-xl shadow-xs transition duration-150 cursor-pointer disabled:opacity-60 text-xs"
           >
             {isLoading ? (
               <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
@@ -153,7 +157,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onLogin }) => {
                 />
               </svg>
             )}
-            <span>Sign In with Google</span>
+            <span>{t.auth.googleSignIn}</span>
           </button>
         </div>
 
@@ -166,50 +170,51 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onLogin }) => {
         {/* Custom Auth Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
           <div className="text-center font-bold text-slate-700 text-xs uppercase tracking-wider">
-            {isSignUp ? 'Create Surveyor / Firm Account' : 'Or Sign In with Organization Email'}
+            {isSignUp ? t.auth.signUpTab : t.auth.signInTab}
           </div>
 
           {isSignUp && (
             <>
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">Full Legal Name</label>
+                <label className="font-semibold text-slate-700 block mb-1">{t.auth.fullNameLabel}</label>
                 <div className="relative">
-                  <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <User className="w-4 h-4 absolute left-3 rtl:left-auto rtl:right-3 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. John Doe"
-                    className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    placeholder={language === 'ar' ? 'مثال: م. طارق المنصوري' : 'e.g. John Doe'}
+                    className="w-full pl-9 rtl:pl-3 rtl:pr-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                     required
                   />
                 </div>
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">Surveyor License / Reg Number</label>
+                <label className="font-semibold text-slate-700 block mb-1">{t.auth.licenseLabel}</label>
                 <div className="relative">
-                  <Award className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Award className="w-4 h-4 absolute left-3 rtl:left-auto rtl:right-3 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input
                     type="text"
                     value={licenseNumber}
                     onChange={(e) => setLicenseNumber(e.target.value)}
                     placeholder="e.g. SV-10492-UAE"
-                    className="w-full pl-9 pr-3 py-2 font-mono font-bold bg-slate-50 border border-slate-300 rounded-lg text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    className="w-full pl-9 rtl:pl-3 rtl:pr-9 pr-3 py-2 font-mono font-bold bg-slate-50 border border-slate-300 rounded-lg text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    dir="ltr"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">Survey & Loss Assessment Firm Name</label>
+                <label className="font-semibold text-slate-700 block mb-1">{t.auth.firmNameLabel}</label>
                 <div className="relative">
-                  <Building className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Building className="w-4 h-4 absolute left-3 rtl:left-auto rtl:right-3 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input
                     type="text"
                     value={firmName}
                     onChange={(e) => setFirmName(e.target.value)}
-                    placeholder="e.g. Apex Loss Assessment Services LLC"
-                    className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    placeholder={language === 'ar' ? 'مثال: شركة الخليج لتقدير خسائر التأمين ذ.م.م' : 'e.g. Apex Loss Assessment Services LLC'}
+                    className="w-full pl-9 rtl:pl-3 rtl:pr-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -217,30 +222,32 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onLogin }) => {
           )}
 
           <div>
-            <label className="font-semibold text-slate-700 block mb-1">Work Email</label>
+            <label className="font-semibold text-slate-700 block mb-1">{t.auth.emailLabel}</label>
             <div className="relative">
-              <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Mail className="w-4 h-4 absolute left-3 rtl:left-auto rtl:right-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="surveyor@firm.com"
-                className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                className="w-full pl-9 rtl:pl-3 rtl:pr-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                dir="ltr"
                 required
               />
             </div>
           </div>
 
           <div>
-            <label className="font-semibold text-slate-700 block mb-1">Password</label>
+            <label className="font-semibold text-slate-700 block mb-1">{t.auth.passwordLabel}</label>
             <div className="relative">
-              <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Lock className="w-4 h-4 absolute left-3 rtl:left-auto rtl:right-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                className="w-full pl-9 rtl:pl-3 rtl:pr-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                dir="ltr"
                 required
               />
             </div>
@@ -249,10 +256,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onLogin }) => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-xs shadow-sm transition cursor-pointer disabled:opacity-60 flex items-center justify-center space-x-2"
+            className="w-full bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-xs shadow-sm transition cursor-pointer disabled:opacity-60 flex items-center justify-center space-x-2 rtl:space-x-reverse"
           >
             {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-            <span>{isSignUp ? 'Create Firm Workspace' : 'Sign In to VexClaim'}</span>
+            <span>{isSignUp ? t.auth.submitSignUp : t.auth.submitSignIn}</span>
           </button>
 
           <div className="text-center pt-1">
@@ -264,9 +271,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onLogin }) => {
               }}
               className="text-xs text-blue-600 hover:underline font-medium cursor-pointer"
             >
-              {isSignUp
-                ? 'Already have an account? Sign In'
-                : 'New surveyor or firm? Create an Account'}
+              {isSignUp ? (
+                <>
+                  <span>{t.auth.switchPromptToSignIn} </span>
+                  <span className="font-bold underline">{t.auth.switchLinkToSignIn}</span>
+                </>
+              ) : (
+                <>
+                  <span>{t.auth.switchPromptToSignUp} </span>
+                  <span className="font-bold underline">{t.auth.switchLinkToSignUp}</span>
+                </>
+              )}
             </button>
           </div>
         </form>

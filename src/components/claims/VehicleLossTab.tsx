@@ -1,6 +1,7 @@
 import React from 'react';
 import { Car, Wrench, Shield, AlertTriangle, Eye, Sparkles, Tag, Plus, X } from 'lucide-react';
 import { Claim, LossDetails, VehicleDetails } from '../../types';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 interface VehicleLossTabProps {
   claim: Claim;
@@ -10,7 +11,7 @@ interface VehicleLossTabProps {
   onPrev: () => void;
 }
 
-const COMMON_DAMAGED_PARTS_TAGS = [
+const COMMON_DAMAGED_PARTS_TAGS_EN = [
   'Front Bumper',
   'Radiator Grille',
   'RH Headlamp',
@@ -32,6 +33,28 @@ const COMMON_DAMAGED_PARTS_TAGS = [
   'Suspension Lower Arm',
 ];
 
+const COMMON_DAMAGED_PARTS_TAGS_AR = [
+  'المصد الأمامي (الدعامية)',
+  'شبك الرادياتير',
+  'المصباح الأمامي الأيمن',
+  'المصباح الأمامي الأيسر',
+  'غطاء المحرك (البونيت)',
+  'الزجاج الأمامي',
+  'مكثف المكيف',
+  'مبرد الهواء (إنتركولر)',
+  'قاعدة الرادياتير',
+  'الرفرف الأمامي الأيمن',
+  'الرفرف الأمامي الأيسر',
+  'الباب الأمامي الأيمن',
+  'الباب الأمامي الأيسر',
+  'المصد الخلفي',
+  'غطاء الصندوق الخلفي (الدبة)',
+  'المصباح الخلفي الأيمن',
+  'المصباح الخلفي الأيسر',
+  'عارضة الشاصي الأمامية',
+  'مقص التعليق السفلي',
+];
+
 export const VehicleLossTab: React.FC<VehicleLossTabProps> = ({
   claim,
   onChangeVehicle,
@@ -39,7 +62,10 @@ export const VehicleLossTab: React.FC<VehicleLossTabProps> = ({
   onNext,
   onPrev,
 }) => {
+  const { t, language, isRTL } = useLanguage();
   const [newPartTag, setNewPartTag] = React.useState('');
+
+  const commonParts = language === 'ar' ? COMMON_DAMAGED_PARTS_TAGS_AR : COMMON_DAMAGED_PARTS_TAGS_EN;
 
   const handleToggleTag = (tag: string) => {
     const current = claim.loss.damagedPartsIdentified || [];
@@ -63,16 +89,16 @@ export const VehicleLossTab: React.FC<VehicleLossTabProps> = ({
     <div className="space-y-6 animate-fade-in max-w-4xl mx-auto">
       {/* Vehicle Particulars Section */}
       <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-4">
-        <div className="flex items-center space-x-2.5 border-b border-slate-100 pb-3">
+        <div className="flex items-center space-x-2.5 rtl:space-x-reverse border-b border-slate-100 pb-3">
           <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 font-bold">
             <Car className="w-4 h-4" />
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-              Vehicle Technical Specifications & Mulkiya Particulars
+              {t.vehicleLoss.vehicleSectionTitle}
             </h3>
             <p className="text-xs text-slate-500">
-              UAE registration plate, chassis number (VIN), manufacturing year and insured vehicle valuation.
+              {t.vehicleLoss.vehicleSectionSubtitle}
             </p>
           </div>
         </div>
@@ -80,46 +106,47 @@ export const VehicleLossTab: React.FC<VehicleLossTabProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs">
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Plate / Reg Number <span className="text-rose-500">*</span>
+              {t.vehicleLoss.plateNumberLabel} <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               value={claim.vehicle.registrationNumber}
               onChange={(e) => onChangeVehicle({ registrationNumber: e.target.value.toUpperCase() })}
-              placeholder="e.g. Dubai A 84920"
+              placeholder={t.vehicleLoss.plateNumberPlaceholder}
               className="w-full font-mono font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+              dir="ltr"
             />
           </div>
 
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Make / Manufacturer <span className="text-rose-500">*</span>
+              {t.vehicleLoss.makeLabel} <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               value={claim.vehicle.make}
               onChange={(e) => onChangeVehicle({ make: e.target.value })}
-              placeholder="e.g. Toyota, Nissan, Mercedes"
+              placeholder={t.vehicleLoss.makePlaceholder}
               className="w-full text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium"
             />
           </div>
 
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Model & Trim <span className="text-rose-500">*</span>
+              {t.vehicleLoss.modelLabel} <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               value={claim.vehicle.model}
               onChange={(e) => onChangeVehicle({ model: e.target.value })}
-              placeholder="e.g. Land Cruiser 300 VXR"
+              placeholder={t.vehicleLoss.modelPlaceholder}
               className="w-full text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
           </div>
 
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Mfg. Year <span className="text-rose-500">*</span>
+              {t.vehicleLoss.yearLabel} <span className="text-rose-500">*</span>
             </label>
             <input
               type="number"
@@ -128,38 +155,41 @@ export const VehicleLossTab: React.FC<VehicleLossTabProps> = ({
               value={claim.vehicle.year}
               onChange={(e) => onChangeVehicle({ year: parseInt(e.target.value) || 2023 })}
               className="w-full font-mono text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-bold"
+              dir="ltr"
             />
           </div>
 
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Chassis / VIN Number <span className="text-rose-500">*</span>
+              {t.vehicleLoss.vinLabel} <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               value={claim.vehicle.vin || ''}
               onChange={(e) => onChangeVehicle({ vin: e.target.value.toUpperCase() })}
-              placeholder="17-character VIN"
+              placeholder={t.vehicleLoss.vinPlaceholder}
               className="w-full font-mono text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+              dir="ltr"
             />
           </div>
 
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Engine Number
+              {t.vehicleLoss.engineNumberLabel}
             </label>
             <input
               type="text"
               value={claim.vehicle.engineNumber || ''}
               onChange={(e) => onChangeVehicle({ engineNumber: e.target.value.toUpperCase() })}
-              placeholder="e.g. V35A-FTS9921"
+              placeholder={t.vehicleLoss.engineNumberPlaceholder}
               className="w-full font-mono text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+              dir="ltr"
             />
           </div>
 
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Sum Insured / Valuation (AED) <span className="text-rose-500">*</span>
+              {t.vehicleLoss.valuationLabel} ({claim.currency || 'AED'}) <span className="text-rose-500">*</span>
             </label>
             <input
               type="number"
@@ -167,59 +197,61 @@ export const VehicleLossTab: React.FC<VehicleLossTabProps> = ({
               value={claim.vehicle.vehicleValue}
               onChange={(e) => onChangeVehicle({ vehicleValue: parseFloat(e.target.value) || 0 })}
               className="w-full font-mono font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+              dir="ltr"
             />
           </div>
 
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Odometer Reading (km)
+              {t.vehicleLoss.odometerLabel}
             </label>
             <input
               type="number"
               value={claim.vehicle.odometerReading || ''}
               onChange={(e) => onChangeVehicle({ odometerReading: parseInt(e.target.value) || 0 })}
-              placeholder="e.g. 34200"
+              placeholder={t.vehicleLoss.odometerPlaceholder}
               className="w-full font-mono text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+              dir="ltr"
             />
           </div>
 
           <div>
-            <label className="font-semibold text-slate-700 block mb-1">Fuel Type</label>
+            <label className="font-semibold text-slate-700 block mb-1">{t.vehicleLoss.fuelTypeLabel}</label>
             <select
               value={claim.vehicle.fuelType || 'Petrol'}
               onChange={(e) => onChangeVehicle({ fuelType: e.target.value })}
               className="w-full text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             >
-              <option value="Petrol">Super / Special (Petrol)</option>
-              <option value="Diesel">Diesel</option>
-              <option value="Electric (EV)">Electric (EV)</option>
-              <option value="Hybrid">Hybrid</option>
+              <option value="Petrol">{language === 'ar' ? 'بنزين (ممتاز / خصوصي)' : 'Super / Special (Petrol)'}</option>
+              <option value="Diesel">{language === 'ar' ? 'ديزل' : 'Diesel'}</option>
+              <option value="Electric (EV)">{language === 'ar' ? 'كهربائية بالكامل (EV)' : 'Electric (EV)'}</option>
+              <option value="Hybrid">{language === 'ar' ? 'هجين (هايبرد)' : 'Hybrid'}</option>
             </select>
           </div>
 
           <div>
-            <label className="font-semibold text-slate-700 block mb-1">Vehicle Color</label>
+            <label className="font-semibold text-slate-700 block mb-1">{language === 'ar' ? 'لون المركبة' : 'Vehicle Color'}</label>
             <input
               type="text"
               value={claim.vehicle.color || ''}
               onChange={(e) => onChangeVehicle({ color: e.target.value })}
-              placeholder="e.g. Pearl White"
+              placeholder={language === 'ar' ? 'مثال: أبيض لؤلؤي' : 'e.g. Pearl White'}
               className="w-full text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
           </div>
 
           <div>
-            <label className="font-semibold text-slate-700 block mb-1">Vehicle Class</label>
+            <label className="font-semibold text-slate-700 block mb-1">{t.vehicleLoss.vehicleClassLabel}</label>
             <select
               value={claim.vehicle.vehicleClass || 'Private Passenger Car (Saloon/SUV)'}
               onChange={(e) => onChangeVehicle({ vehicleClass: e.target.value })}
               className="w-full text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             >
-              <option value="Private Passenger Car (Saloon/SUV)">Private Passenger (Saloon / SUV)</option>
-              <option value="Luxury / Exotic Vehicle">Luxury / Exotic Vehicle</option>
-              <option value="Light Commercial (Van/Pickup)">Light Commercial (Van / Pickup)</option>
-              <option value="Heavy Commercial (Truck/Trailer)">Heavy Commercial Vehicle</option>
-              <option value="Motorcycle">Motorcycle</option>
+              <option value="Private Passenger Car (Saloon/SUV)">{language === 'ar' ? 'سيارة ركاب خاصة (صالون / دفع رباعي)' : 'Private Passenger (Saloon / SUV)'}</option>
+              <option value="Luxury / Exotic Vehicle">{language === 'ar' ? 'مركبة فارهة / رياضية خاصة' : 'Luxury / Exotic Vehicle'}</option>
+              <option value="Light Commercial (Van/Pickup)">{language === 'ar' ? 'تجاري خفيف (فان / بيك آب)' : 'Light Commercial (Van / Pickup)'}</option>
+              <option value="Heavy Commercial (Truck/Trailer)">{language === 'ar' ? 'تجاري ثقيل (شاحنة / مقطورة)' : 'Heavy Commercial Vehicle'}</option>
+              <option value="Motorcycle">{language === 'ar' ? 'دراجة نارية' : 'Motorcycle'}</option>
             </select>
           </div>
         </div>
@@ -227,56 +259,57 @@ export const VehicleLossTab: React.FC<VehicleLossTabProps> = ({
 
       {/* Loss & Inspection Details Section */}
       <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-4">
-        <div className="flex items-center space-x-2.5 border-b border-slate-100 pb-3">
+        <div className="flex items-center space-x-2.5 rtl:space-x-reverse border-b border-slate-100 pb-3">
           <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 font-bold">
             <Wrench className="w-4 h-4" />
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-              Survey Site, Agency Workshop & Inspection Details
+              {t.vehicleLoss.lossSectionTitle}
             </h3>
-            <p className="text-xs text-slate-500">Record survey appointment date, workshop / agency repairer name, and adjuster survey type.</p>
+            <p className="text-xs text-slate-500">{t.vehicleLoss.lossSectionSubtitle}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Date of Inspection <span className="text-rose-500">*</span>
+              {language === 'ar' ? 'تاريخ المعاينة' : 'Date of Inspection'} <span className="text-rose-500">*</span>
             </label>
             <input
               type="date"
               value={claim.loss.inspectionDate || claim.dateOfLoss}
               onChange={(e) => onChangeLoss({ inspectionDate: e.target.value })}
               className="w-full font-mono text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+              dir="ltr"
             />
           </div>
 
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Survey Type
+              {t.vehicleLoss.surveyTypeLabel}
             </label>
             <select
               value={claim.loss.surveyType || 'Final Survey'}
               onChange={(e) => onChangeLoss({ surveyType: e.target.value })}
               className="w-full text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium"
             >
-              <option value="Final Survey">Final Detailed Loss Assessment</option>
-              <option value="Spot Survey">Spot Survey (Accident Site)</option>
-              <option value="Re-Inspection">Re-Inspection (Post Repair)</option>
-              <option value="Preliminary Loss Assessment">Preliminary Loss Estimate</option>
+              <option value="Final Survey">{language === 'ar' ? 'معاينة نهائية تفصيلية وتقدير الأضرار' : 'Final Detailed Loss Assessment'}</option>
+              <option value="Spot Survey">{language === 'ar' ? 'معاينة أولية في موقع الحادث' : 'Spot Survey (Accident Site)'}</option>
+              <option value="Re-Inspection">{language === 'ar' ? 'إعادة معاينة بعد استكمال الإصلاح' : 'Re-Inspection (Post Repair)'}</option>
+              <option value="Preliminary Loss Assessment">{language === 'ar' ? 'تقدير أولي مبدئي للخسائر' : 'Preliminary Loss Estimate'}</option>
             </select>
           </div>
 
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Survey Location / Workshop <span className="text-rose-500">*</span>
+              {t.vehicleLoss.surveyLocationLabel} <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               value={claim.loss.surveyLocation || ''}
               onChange={(e) => onChangeLoss({ surveyLocation: e.target.value })}
-              placeholder="e.g. Al-Futtaim Body Centre, Al Quoz, Dubai"
+              placeholder={t.vehicleLoss.surveyLocationPlaceholder}
               className="w-full text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
           </div>
@@ -285,24 +318,24 @@ export const VehicleLossTab: React.FC<VehicleLossTabProps> = ({
         {/* Damaged Parts Identified (Visual Tagger) */}
         <div className="pt-2 text-xs space-y-2">
           <label className="font-semibold text-slate-700 block">
-            Damaged Components Identified During Inspection
+            {t.vehicleLoss.damagedPartsSectionTitle}
           </label>
           <div className="flex flex-wrap gap-1.5 p-3 bg-slate-50 border border-slate-200 rounded-lg">
-            {COMMON_DAMAGED_PARTS_TAGS.map((tag) => {
+            {commonParts.map((tag) => {
               const isSelected = (claim.loss.damagedPartsIdentified || []).includes(tag);
               return (
                 <button
                   key={tag}
                   type="button"
                   onClick={() => handleToggleTag(tag)}
-                  className={`px-2.5 py-1 rounded-full text-xs font-medium transition cursor-pointer flex items-center space-x-1 ${
+                  className={`px-2.5 py-1 rounded-full text-xs font-medium transition cursor-pointer flex items-center space-x-1 rtl:space-x-reverse ${
                     isSelected
                       ? 'bg-blue-600 text-white font-semibold shadow-xs'
                       : 'bg-white text-slate-700 border border-slate-200 hover:border-slate-300'
                   }`}
                 >
                   <span>{tag}</span>
-                  {isSelected && <X className="w-3 h-3 ml-1" />}
+                  {isSelected && <X className="w-3 h-3 ml-1 rtl:mr-1 rtl:ml-0" />}
                 </button>
               );
             })}
@@ -314,7 +347,7 @@ export const VehicleLossTab: React.FC<VehicleLossTabProps> = ({
               value={newPartTag}
               onChange={(e) => setNewPartTag(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddCustomTag())}
-              placeholder="Add other damaged component (press enter)..."
+              placeholder={t.vehicleLoss.customPartPlaceholder}
               className="flex-1 text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
             <button
@@ -322,7 +355,7 @@ export const VehicleLossTab: React.FC<VehicleLossTabProps> = ({
               onClick={handleAddCustomTag}
               className="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg text-xs font-semibold cursor-pointer"
             >
-              + Add Tag
+              + {t.vehicleLoss.addPartTag}
             </button>
           </div>
         </div>
@@ -331,26 +364,26 @@ export const VehicleLossTab: React.FC<VehicleLossTabProps> = ({
         <div className="space-y-4 pt-2 text-xs">
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Detailed Physical Inspection Observations
+              {t.vehicleLoss.inspectionObservationsLabel}
             </label>
             <textarea
               rows={3}
               value={claim.loss.inspectionObservations || ''}
               onChange={(e) => onChangeLoss({ inspectionObservations: e.target.value })}
-              placeholder="Record structural alignment, paint scratch depths, fractured plastic brackets, radiator fin punctures..."
+              placeholder={t.vehicleLoss.inspectionObservationsPlaceholder}
               className="w-full text-slate-900 bg-slate-50 border border-slate-300 rounded-lg p-3 text-xs leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
           </div>
 
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Surveyor Technical Notes / Remarks
+              {t.vehicleLoss.surveyorNotesLabel}
             </label>
             <textarea
               rows={2}
               value={claim.loss.surveyorNotes || ''}
               onChange={(e) => onChangeLoss({ surveyorNotes: e.target.value })}
-              placeholder="Optional notes regarding previous un-repaired damages, tire tread depth, odometer tampering check..."
+              placeholder={t.vehicleLoss.surveyorNotesPlaceholder}
               className="w-full text-slate-900 bg-slate-50 border border-slate-300 rounded-lg p-3 text-xs leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
           </div>
@@ -363,14 +396,16 @@ export const VehicleLossTab: React.FC<VehicleLossTabProps> = ({
           onClick={onPrev}
           className="px-5 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer"
         >
-          &larr; Back to Claim Info
+          {language === 'ar' ? '← العودة إلى بيانات المطالبة' : '← Back to Claim Info'}
         </button>
 
         <button
           onClick={onNext}
-          className="flex items-center space-x-2 bg-blue-600 hover:bg-blue-500 text-white px-6 py-2.5 rounded-lg font-semibold text-xs shadow-xs transition cursor-pointer"
+          className="flex items-center space-x-2 rtl:space-x-reverse bg-blue-600 hover:bg-blue-500 text-white px-6 py-2.5 rounded-lg font-semibold text-xs shadow-xs transition cursor-pointer"
         >
-          <span>Continue to Loss Assessment Schedule &rarr;</span>
+          <span>
+            {language === 'ar' ? 'الانتقال إلى جدول تقدير الخسائر وقطع الغيار ←' : 'Continue to Loss Assessment Schedule →'}
+          </span>
         </button>
       </div>
     </div>

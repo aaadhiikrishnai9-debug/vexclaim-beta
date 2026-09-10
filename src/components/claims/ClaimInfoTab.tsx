@@ -1,6 +1,7 @@
 import React from 'react';
 import { FileText, Shield, User, Calendar, MapPin, AlertCircle, Sparkles } from 'lucide-react';
 import { Claim } from '../../types';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 interface ClaimInfoTabProps {
   claim: Claim;
@@ -25,7 +26,7 @@ const INSURER_OPTIONS = [
   'Watania International Holding',
 ];
 
-const CAUSE_OPTIONS = [
+const CAUSE_OPTIONS_EN = [
   'Frontal Collision with road barrier / curb on highway',
   'Rear-End collision in heavy highway traffic',
   'Side-impact T-bone collision at roundabout / intersection',
@@ -38,57 +39,75 @@ const CAUSE_OPTIONS = [
   'Parked vehicle hit-and-run in parking bay',
 ];
 
+const CAUSE_OPTIONS_AR = [
+  'تصادم أمامي مع حاجز الطريق أو الرصيف على الطريق السريع',
+  'تصادم خلفي في حركة المرور الكثيفة',
+  'تصادم جانبي عند دوار أو تقاطع مروري',
+  'تصادم مباشر أثناء التجاوز',
+  'تدهور أو فقدان توازن بعد مناورة تفادي مفاجئة',
+  'ارتطام بأجسام أو حطام صلب على الطريق السريع',
+  'ارتطام سفلي في الكثبان الرملية أو الطرق الوعرة',
+  'أضرار مياه الأمطار أو السيول والفيضانات المفاجئة',
+  'تصادم بسبب انعدام الرؤية في عاصفة رملية وتطاير الحصى',
+  'صدم وهروب أثناء الوقوف النظامي في المواقف',
+];
+
 export const ClaimInfoTab: React.FC<ClaimInfoTabProps> = ({
   claim,
   onChangeClaim,
   onNext,
 }) => {
+  const { t, language, isRTL } = useLanguage();
+  const causeOptions = language === 'ar' ? CAUSE_OPTIONS_AR : CAUSE_OPTIONS_EN;
+
   return (
     <div className="space-y-6 animate-fade-in max-w-4xl mx-auto">
       {/* Policy & Insurer Card */}
       <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-4">
-        <div className="flex items-center space-x-2.5 border-b border-slate-100 pb-3">
+        <div className="flex items-center space-x-2.5 rtl:space-x-reverse border-b border-slate-100 pb-3">
           <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 font-bold">
             <Shield className="w-4 h-4" />
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-              Policy & Insurance Identification
+              {t.claimInfo.sectionTitle}
             </h3>
-            <p className="text-xs text-slate-500">Record insurer, policy contract number, and claim reference identifier.</p>
+            <p className="text-xs text-slate-500">{t.claimInfo.sectionSubtitle}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs">
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Claim Number <span className="text-rose-500">*</span>
+              {t.claimInfo.claimNumberLabel} <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               value={claim.claimNumber}
               onChange={(e) => onChangeClaim({ claimNumber: e.target.value })}
-              placeholder="e.g. CLM-2025-08491"
+              placeholder={t.claimInfo.claimNumberPlaceholder}
               className="w-full font-mono font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+              dir="ltr"
             />
           </div>
 
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Policy Number <span className="text-rose-500">*</span>
+              {t.claimInfo.policyNumberLabel} <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               value={claim.policyNumber}
               onChange={(e) => onChangeClaim({ policyNumber: e.target.value })}
-              placeholder="e.g. POL-9821034-01"
+              placeholder={t.claimInfo.policyNumberPlaceholder}
               className="w-full font-mono text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+              dir="ltr"
             />
           </div>
 
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Insurance Company <span className="text-rose-500">*</span>
+              {t.claimInfo.insurerLabel} <span className="text-rose-500">*</span>
             </label>
             <select
               value={claim.insurer}
@@ -107,55 +126,57 @@ export const ClaimInfoTab: React.FC<ClaimInfoTabProps> = ({
 
       {/* Insured Particulars */}
       <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-4">
-        <div className="flex items-center space-x-2.5 border-b border-slate-100 pb-3">
+        <div className="flex items-center space-x-2.5 rtl:space-x-reverse border-b border-slate-100 pb-3">
           <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 font-bold">
             <User className="w-4 h-4" />
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-              Insured / Policyholder Particulars
+              {t.claimInfo.insuredSectionTitle}
             </h3>
-            <p className="text-xs text-slate-500">Contact details and identity of the registered insured owner.</p>
+            <p className="text-xs text-slate-500">{t.claimInfo.insuredSectionSubtitle}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Insured Full Name <span className="text-rose-500">*</span>
+              {t.claimInfo.insuredNameLabel} <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               value={claim.insuredName}
               onChange={(e) => onChangeClaim({ insuredName: e.target.value })}
-              placeholder="e.g. Tariq Al Mansoori"
+              placeholder={t.claimInfo.insuredNamePlaceholder}
               className="w-full text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium"
             />
           </div>
 
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Contact Phone Number
+              {t.claimInfo.insuredPhoneLabel}
             </label>
             <input
               type="text"
               value={claim.insuredPhone || ''}
               onChange={(e) => onChangeClaim({ insuredPhone: e.target.value })}
-              placeholder="+971 50 123 4567"
+              placeholder={t.claimInfo.insuredPhonePlaceholder}
               className="w-full font-mono text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+              dir="ltr"
             />
           </div>
 
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Email Address
+              {t.claimInfo.insuredEmailLabel}
             </label>
             <input
               type="email"
               value={claim.insuredEmail || ''}
               onChange={(e) => onChangeClaim({ insuredEmail: e.target.value })}
-              placeholder="insured@example.com"
+              placeholder={t.claimInfo.insuredEmailPlaceholder}
               className="w-full text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+              dir="ltr"
             />
           </div>
         </div>
@@ -163,53 +184,54 @@ export const ClaimInfoTab: React.FC<ClaimInfoTabProps> = ({
 
       {/* Incident & Loss Circumstances */}
       <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-4">
-        <div className="flex items-center space-x-2.5 border-b border-slate-100 pb-3">
+        <div className="flex items-center space-x-2.5 rtl:space-x-reverse border-b border-slate-100 pb-3">
           <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 font-bold">
             <Calendar className="w-4 h-4" />
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-              Date, Location & Cause of Loss
+              {t.claimInfo.incidentSectionTitle}
             </h3>
-            <p className="text-xs text-slate-500">Record when, where, and how the road accident or loss incident occurred.</p>
+            <p className="text-xs text-slate-500">{t.claimInfo.incidentSectionSubtitle}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Date of Loss <span className="text-rose-500">*</span>
+              {t.claimInfo.dateOfLossLabel} <span className="text-rose-500">*</span>
             </label>
             <input
               type="date"
               value={claim.dateOfLoss}
               onChange={(e) => onChangeClaim({ dateOfLoss: e.target.value })}
               className="w-full font-mono text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+              dir="ltr"
             />
           </div>
 
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Time of Loss
+              {t.claimInfo.timeOfLossLabel}
             </label>
             <input
               type="text"
               value={claim.timeOfLoss || ''}
               onChange={(e) => onChangeClaim({ timeOfLoss: e.target.value })}
-              placeholder="e.g. 14:30 hrs"
+              placeholder={language === 'ar' ? 'مثال: 14:30' : 'e.g. 14:30 hrs'}
               className="w-full text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
           </div>
 
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Location of Accident <span className="text-rose-500">*</span>
+              {t.claimInfo.locationOfLossLabel} <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               value={claim.locationOfLoss}
               onChange={(e) => onChangeClaim({ locationOfLoss: e.target.value })}
-              placeholder="e.g. Sheikh Zayed Road (E11), Near Trade Centre, Dubai"
+              placeholder={t.claimInfo.locationOfLossPlaceholder}
               className="w-full text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
           </div>
@@ -218,7 +240,7 @@ export const ClaimInfoTab: React.FC<ClaimInfoTabProps> = ({
         <div className="space-y-4 pt-2 text-xs">
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Cause of Loss (Primary Hazard) <span className="text-rose-500">*</span>
+              {t.claimInfo.causeOfLossLabel} <span className="text-rose-500">*</span>
             </label>
             <div className="flex gap-2">
               <select
@@ -226,7 +248,7 @@ export const ClaimInfoTab: React.FC<ClaimInfoTabProps> = ({
                 onChange={(e) => onChangeClaim({ causeOfLoss: e.target.value })}
                 className="w-full text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium"
               >
-                {CAUSE_OPTIONS.map((c) => (
+                {causeOptions.map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>
@@ -237,13 +259,13 @@ export const ClaimInfoTab: React.FC<ClaimInfoTabProps> = ({
 
           <div>
             <label className="font-semibold text-slate-700 block mb-1">
-              Detailed Incident Description
+              {t.claimInfo.incidentDescriptionLabel}
             </label>
             <textarea
               rows={3}
               value={claim.incidentDescription}
               onChange={(e) => onChangeClaim({ incidentDescription: e.target.value })}
-              placeholder="Provide a chronological narrative of the accident as narrated by the insured driver and corroborated by police GD/FIR or workshop entry..."
+              placeholder={t.claimInfo.incidentDescriptionPlaceholder}
               className="w-full text-slate-900 bg-slate-50 border border-slate-300 rounded-lg p-3 text-xs leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
           </div>
@@ -254,9 +276,11 @@ export const ClaimInfoTab: React.FC<ClaimInfoTabProps> = ({
       <div className="flex justify-end pt-2">
         <button
           onClick={onNext}
-          className="flex items-center space-x-2 bg-blue-600 hover:bg-blue-500 text-white px-6 py-2.5 rounded-lg font-semibold text-xs shadow-xs transition cursor-pointer"
+          className="flex items-center space-x-2 rtl:space-x-reverse bg-blue-600 hover:bg-blue-500 text-white px-6 py-2.5 rounded-lg font-semibold text-xs shadow-xs transition cursor-pointer"
         >
-          <span>Continue to Vehicle & Loss Details &rarr;</span>
+          <span>
+            {language === 'ar' ? 'الانتقال إلى بيانات المركبة والحادث ←' : 'Continue to Vehicle & Loss Details →'}
+          </span>
         </button>
       </div>
     </div>

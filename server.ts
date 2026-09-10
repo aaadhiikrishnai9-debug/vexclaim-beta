@@ -341,11 +341,12 @@ app.post('/api/claims/:id/ai-review', async (req: Request, res: Response) => {
     return;
   }
 
+  const lang = req.body?.language === 'ar' ? 'ar' : 'en';
   const ai = getAIClient();
 
   // If no Gemini key or AI call fails, provide expert insurance algorithmic analysis
   if (!ai) {
-    const fallbackReview = generateAlgorithmicAIReview(claim);
+    const fallbackReview = generateAlgorithmicAIReview(claim, lang);
     claim.aiInsights = fallbackReview.insights;
     claim.aiAssessmentReasoning = fallbackReview.reasoning;
     claim.aiSuggestedObservations = fallbackReview.suggestedObservations;
@@ -357,8 +358,15 @@ app.post('/api/claims/:id/ai-review', async (req: Request, res: Response) => {
   }
 
   try {
-    const prompt = `You are ClaimOS AI Assessment Copilot, an expert AI assistant designed for licensed motor insurance loss assessors and surveyors adhering to professional GCC/UAE motor insurance loss assessment practices and CBUAE / Unified Motor Policy standards.
+    const langInstruction =
+      lang === 'ar'
+        ? 'IMPORTANT: All titles, descriptions, reasoning, and suggestedObservations MUST be written in professional Modern Standard Arabic (العربية الفصحى المهنية) appropriate for GCC and UAE motor insurance loss assessors and surveying firms. Avoid literal or awkward translation.'
+        : 'All titles, descriptions, reasoning, and suggestedObservations must be written in professional English conforming to GCC and UAE motor insurance loss adjuster standards.';
+
+    const prompt = `You are VexClaim AI Assessment Copilot, an expert AI assistant designed for licensed motor insurance loss assessors and surveyors adhering to professional GCC/UAE motor insurance loss assessment practices and CBUAE / Unified Motor Policy standards.
 Analyze the following motor claim data thoroughly.
+
+${langInstruction}
 
 RULES:
 1. AI must never make the final insurance decision; only provide actionable insights for the surveyor / loss adjuster.
@@ -462,7 +470,7 @@ ${JSON.stringify(
   } catch (error: any) {
     console.error('Gemini AI review error:', error);
     // Fallback to algorithmic analyzer
-    const fallbackReview = generateAlgorithmicAIReview(claim);
+    const fallbackReview = generateAlgorithmicAIReview(claim, lang);
     claim.aiInsights = fallbackReview.insights;
     claim.aiAssessmentReasoning = fallbackReview.reasoning;
     claim.aiSuggestedObservations = fallbackReview.suggestedObservations;
@@ -475,21 +483,33 @@ ${JSON.stringify(
 
 // AI Draft Observations
 app.post('/api/ai/draft-observations', async (req: Request, res: Response) => {
-  const { causeOfLoss, damagedParts, vehicleInfo, inspectionLocation } = req.body;
+  const { causeOfLoss, damagedParts, vehicleInfo, vehicle, inspectionLocation, language } = req.body;
+  const lang = language === 'ar' ? 'ar' : 'en';
+  const vInfo = vehicleInfo || vehicle;
+  const parts = Array.isArray(damagedParts) ? damagedParts.join(', ') : (damagedParts || 'the reported assemblies');
   const ai = getAIClient();
 
   if (!ai) {
-    const text = `Physical inspection was carried out on the subject vehicle ${vehicleInfo?.make || 'Vehicle'} ${vehicleInfo?.model || ''} (Reg. No: ${vehicleInfo?.registrationNumber || 'N/A'}) at ${inspectionLocation || 'the designated workshop'}. The damages to ${Array.isArray(damagedParts) ? damagedParts.join(', ') : 'the reported assemblies'} are fresh and correlate directly with the reported cause of loss: ${causeOfLoss || 'accidental impact'}. No evidence of prior impact was observed on adjacent assemblies.`;
-    res.json({ text });
+    const text =
+      lang === 'ar'
+        ? `تم إجراء المعاينة الفعلية للمركبة المعنية ${vInfo?.make || 'المركبة'} ${vInfo?.model || ''} (رقم اللوحة: ${vInfo?.registrationNumber || 'غير محدد'}) في ${inspectionLocation || 'الورشة المعتمدة'}. تبين أن الأضرار اللاحقة بـ (${parts}) حديثة وتتطابق بشكل مباشر مع سبب الحادث المبلغ عنه (${causeOfLoss || 'حادث تصادم مروري'}). لم يُلاحظ أي أثر لأضرار سابقة غير متصلة بالحادث.`
+        : `Physical inspection was carried out on the subject vehicle ${vInfo?.make || 'Vehicle'} ${vInfo?.model || ''} (Reg. No: ${vInfo?.registrationNumber || 'N/A'}) at ${inspectionLocation || 'the designated workshop'}. The damages to ${parts} are fresh and correlate directly with the reported cause of loss: ${causeOfLoss || 'accidental impact'}. No evidence of prior impact was observed on adjacent assemblies.`;
+    res.json({ text, observations: text });
     return;
   }
 
   try {
-    const prompt = `You are a professional Motor Insurance Loss Assessor. Write formal, technical Survey Inspection Observations for an official Motor Loss Assessment Report adhering to professional GCC/UAE loss adjusting practices.
-Vehicle: ${vehicleInfo?.make || ''} ${vehicleInfo?.model || ''} (${vehicleInfo?.registrationNumber || ''})
+    const langInstruction =
+      lang === 'ar'
+        ? 'Write entirely in professional Modern Standard Arabic (العربية الفصحى المهنية) appropriate for official loss adjuster reports in the GCC/UAE. Terminology must be authentic for automotive surveying.'
+        : 'Write in formal, technical English adhering to professional GCC/UAE loss adjusting practices.';
+
+    const prompt = `You are a professional Motor Insurance Loss Assessor. Write formal, technical Survey Inspection Observations for an official Motor Loss Assessment Report.
+${langInstruction}
+Vehicle: ${vInfo?.make || ''} ${vInfo?.model || ''} (${vInfo?.registrationNumber || ''})
 Location of Survey: ${inspectionLocation || 'Authorized Workshop'}
 Cause of Loss: ${causeOfLoss || 'Road Accident'}
-Damaged Parts: ${Array.isArray(damagedParts) ? damagedParts.join(', ') : damagedParts}
+Damaged Parts: ${parts}
 
 Write 2 concise, professional, authoritative paragraphs documenting physical findings, correlation with the cause, and freshness of damages. Avoid flowery language.`;
 
@@ -498,29 +518,42 @@ Write 2 concise, professional, authoritative paragraphs documenting physical fin
       contents: prompt,
     });
 
-    res.json({ text: response.text });
+    const text = response.text || '';
+    res.json({ text, observations: text });
   } catch (err: any) {
     console.error('Draft observation AI error:', err);
-    res.json({
-      text: `Physical inspection of the vehicle ${vehicleInfo?.make || ''} ${vehicleInfo?.model || ''} was carried out at ${inspectionLocation || 'the repair facility'}. Fresh impact damages observed on ${Array.isArray(damagedParts) ? damagedParts.join(', ') : 'the vehicle panels'} are consistent with the claimed collision narrative. All damages are proximate to the stated incident.`,
-    });
+    const fallbackText =
+      lang === 'ar'
+        ? `تمت المعاينة الفنية للمركبة ${vInfo?.make || ''} ${vInfo?.model || ''} في مقر الفحص. أكدت نتائج الفحص وجود أضرار صدمية حديثة على ${parts}، متسقة تماماً مع ظروف الحادث المشروحة.`
+        : `Physical inspection of the vehicle ${vInfo?.make || ''} ${vInfo?.model || ''} was carried out at ${inspectionLocation || 'the repair facility'}. Fresh impact damages observed on ${parts} are consistent with the claimed collision narrative. All damages are proximate to the stated incident.`;
+    res.json({ text: fallbackText, observations: fallbackText });
   }
 });
 
 // AI Draft Reasoning
 app.post('/api/ai/draft-reasoning', async (req: Request, res: Response) => {
-  const { assessmentItems, adjustments, summary, vehicle, currency } = req.body;
+  const { assessmentItems, adjustments, summary, vehicle, currency, language } = req.body;
+  const lang = language === 'ar' ? 'ar' : 'en';
   const curr = currency || 'AED';
   const ai = getAIClient();
 
   if (!ai) {
-    const text = `The assessment was conducted considering economical repair versus replacement for all damaged parts. Standard statutory depreciation was applied based on material categories and vehicle age. Policy deductible and salvage recovery of ${curr} ${adjustments?.salvageValue || 0} have been deducted to arrive at the Final Recommended Loss of ${curr} ${summary?.finalRecommendedLoss || 0}.`;
-    res.json({ text });
+    const text =
+      lang === 'ar'
+        ? `تم إعداد التقييم بناءً على مبدأ الجدوى الاقتصادية للإصلاح مقارنة بالاستبدال لجميع القطع المتضررة. تم احتساب نسب الإهلاك النظامية المعتمدة وفقاً لنوع المواد وعمر المركبة، مع خصم نسبة التحمل وقيمة الحطام (${curr} ${adjustments?.salvageValue || 0}) للوصول إلى صافي الخسارة الموصى بها وقدرها ${curr} ${summary?.finalRecommendedLoss || 0}.`
+        : `The assessment was conducted considering economical repair versus replacement for all damaged parts. Standard statutory depreciation was applied based on material categories and vehicle age. Policy deductible and salvage recovery of ${curr} ${adjustments?.salvageValue || 0} have been deducted to arrive at the Final Recommended Loss of ${curr} ${summary?.finalRecommendedLoss || 0}.`;
+    res.json({ text, reasoning: text });
     return;
   }
 
   try {
+    const langInstruction =
+      lang === 'ar'
+        ? 'Write entirely in professional Modern Standard Arabic (العربية الفصحى المهنية) for insurance claims managers in the GCC/UAE. Use authoritative insurance loss adjusting terminology.'
+        : 'Write in formal, technical English adhering to professional GCC/UAE loss adjusting practices.';
+
     const prompt = `You are an expert Motor Insurance Loss Assessor. Write the Assessment Justification and Reasoning section for an insurance company claims manager.
+${langInstruction}
 Vehicle: ${vehicle?.make || ''} ${vehicle?.model || ''} (${vehicle?.year || ''})
 Currency: ${curr}
 Total Items Assessed: ${Array.isArray(assessmentItems) ? assessmentItems.length : 0}
@@ -528,7 +561,7 @@ Gross Assessed Parts: ${curr} ${summary?.totalAssessedPartsGross || 0}
 Total Depreciation: ${curr} ${summary?.totalDepreciation || 0}
 Total Labour & Paint: ${curr} ${(summary?.totalLabour || 0) + (summary?.totalPaint || 0)}
 Salvage Recovery: ${curr} ${adjustments?.salvageValue || 0}
-Policy Deductible: ${curr} ${adjustments?.policyDeductible || 500}
+Policy Deductible: ${curr} ${adjustments?.policyDeductible || 0}
 Final Recommended Loss: ${curr} ${summary?.finalRecommendedLoss || 0}
 
 Summarize in 2 technical paragraphs the justification for parts replacement vs repair, depreciation rates applied under GCC market standards, and salvage value retention.`;
@@ -538,12 +571,15 @@ Summarize in 2 technical paragraphs the justification for parts replacement vs r
       contents: prompt,
     });
 
-    res.json({ text: response.text });
+    const text = response.text || '';
+    res.json({ text, reasoning: text });
   } catch (err: any) {
     console.error('Draft reasoning AI error:', err);
-    res.json({
-      text: `The loss assessment has been calculated on repair basis with OEM replacement parts allowed where structural integrity was compromised. Standard material depreciation has been applied as per GCC insurance guidelines. Insurer liability is recommended for ${curr} ${summary?.finalRecommendedLoss || 0} after adjustments.`,
-    });
+    const fallbackText =
+      lang === 'ar'
+        ? `تم تقييم أضرار المركبة بموجب أسعار السوق المعتمدة، مع السماح بتبديل القطع المتضررة هيكلياً بقطع أصلية جديدة، وتطبيق جدول الإهلاك الرسمي لدول الخليج حسب عمر ونوع القطع. يوصى بصرف مبلغ ${curr} ${summary?.finalRecommendedLoss || 0} لتسوية المطالبة.`
+        : `The loss assessment has been calculated on repair basis with OEM replacement parts allowed where structural integrity was compromised. Standard material depreciation has been applied as per GCC insurance guidelines. Insurer liability is recommended for ${curr} ${summary?.finalRecommendedLoss || 0} after adjustments.`;
+    res.json({ text: fallbackText, reasoning: fallbackText });
   }
 });
 
